@@ -1,13 +1,10 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.io.Reader;
+import java.util.ArrayList;
+import java.util.List;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-
 
 public class trie 
 {
@@ -19,46 +16,49 @@ public class trie
 
         public Node()
         {
-            children=new Node[26];
-            for(int i=0;i<26;i++)
+            children = new Node[26];
+            for (int i = 0; i < 26; i++)
             {
-                children[i]=null;
+                children[i] = null;
             }   
-            endOfWord=false;
+            endOfWord = false;
         }
     }
-    static Node root=new Node();
+    static Node root = new Node();
 
-    public static void inseertTrie(String trieWord,String meaning)
+    public static void inseertTrie(String trieWord, String meaning)
     {
-        Node curr=root;
-        for(int i=0;i<trieWord.length();i++)
+        Node curr = root;
+        String lower = trieWord.toLowerCase();
+        for (int i = 0; i < lower.length(); i++)
         {
-            int index=trieWord.toLowerCase().charAt(i)-'a';
-            if(curr.children[index]==null)
+            int index = lower.charAt(i) - 'a';
+            if (curr.children[index] == null)
             {
-                curr.children[index]=new Node();
+                curr.children[index] = new Node();
             }
-            curr=curr.children[index];
+            curr = curr.children[index];
         }
-        curr.endOfWord=true;
-        curr.meaning=meaning;
+        curr.endOfWord = true;
+        curr.meaning = meaning;
     }
+
     public static boolean searchTrie(String key)
     {
-        Node curr=root;
-        for(int i=0;i<key.length();i++)
+        Node curr = root;
+        String lower = key.toLowerCase();
+        for (int i = 0; i < lower.length(); i++)
         {
-            int index=key.toLowerCase().charAt(i)-'a';
-            if(curr.children[index]==null)
+            int index = lower.charAt(i) - 'a';
+            if (curr.children[index] == null)
             {
                 return false;
             }
-            if(i==key.length()-1 && curr.children[index].endOfWord==false)
+            if (i == lower.length() - 1 && !curr.children[index].endOfWord)
             {
                 return false;
             }
-            curr=curr.children[index];  
+            curr = curr.children[index];  
         }
         return true;
     }
@@ -66,38 +66,42 @@ public class trie
     public static List<String> suggestion(String word)
     {
         Node curr = root;
-        List<String> result=new ArrayList<>();
+        List<String> result = new ArrayList<>();
 
-        for (int i=0;i<word.length();i++)
+        if (word == null || !word.matches("[a-zA-Z]+"))
         {
-            int index=word.toLowerCase().charAt(i) - 'a';
+            return result;
+        }
 
-            if (curr.children[index]==null)
+        String lower = word.toLowerCase();
+        for (int i = 0; i < lower.length(); i++)
+        {
+            int index = lower.charAt(i) - 'a';
+            if (curr.children[index] == null)
             {
                 return result;
             }
-
             curr = curr.children[index];
         }
-        findWords(curr, word, result);
+        findWords(curr, lower, result);
 
         return result;
     }
 
     public static void findWords(Node curr, String word, List<String> result)
     {
-        if (result.size()>=8)
+        if (result.size() >= 8)
         {
             return;
         }
         if (curr.endOfWord)
         {
-            result.add(word + ": " + curr.meaning);
+            result.add(word);
         }
 
         for (int i = 0; i < 26; i++)
         {
-            if (result.size()>=8)
+            if (result.size() >= 8)
             {
                 return;
             }
@@ -109,7 +113,6 @@ public class trie
             }
         }
     }
-
 
     public static void loadJson(String filePath) throws Exception
     {
@@ -134,28 +137,31 @@ public class trie
         }
     }
 
-
     public static String getMeaning(String key) 
     {
-        if (key == null || !key.matches("[a-zA-Z]+")) {
+        if (key == null || !key.matches("[a-zA-Z]+"))
+        {
             return null;
         }
         Node curr = root;
         String lower = key.toLowerCase();
-        for (int i = 0; i < lower.length(); i++) {
+        for (int i = 0; i < lower.length(); i++)
+        {
             int index = lower.charAt(i) - 'a';
-            if (curr.children[index] == null) {
+            if (curr.children[index] == null)
+            {
                 return null;
             }
             curr = curr.children[index];
         }
         return curr.endOfWord ? curr.meaning : null;
     }
+
     public static void main(String[] args) throws Exception
     {
         loadJson("/Users/riteshjadhav/Projects/DSA-3_TRI_EXAM_PROJECT/Backend/data/dictionary.json");
 
-        for (String entry : suggestion("al"))
+        for (String entry : suggestion("na"))
         {
             System.out.println(entry);
         }
